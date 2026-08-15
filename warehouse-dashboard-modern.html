@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warehouse Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f6ff;
+      --panel: #ffffff;
+      --panel-soft: #eef3ff;
+      --primary: #3b82f6;
+      --primary-2: #7c3aed;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --ink: #122033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #edf4ff 0%, #f8f7ff 100%);
+      color: var(--ink);
+    }
+
+    .app {
+      max-width: 1500px;
+      margin: 24px auto;
+      padding: 0 18px 56px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: white;
+      border-radius: 24px;
+      min-height: 140px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 38px);
+      letter-spacing: -0.04em;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      opacity: 0.9;
+    }
+
+    .datetime {
+      text-align: right;
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 18px 14px;
+      height: fit-content;
+      position: sticky;
+      top: 18px;
+    }
+
+    .nav-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      padding: 10px 12px 14px;
+      font-weight: 700;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(124,58,237,0.12));
+      color: var(--primary);
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(20px, 2vw, 28px);
+      letter-spacing: -0.04em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 18px;
+    }
+
+    .stat-card {
+      background: linear-gradient(180deg, #fbfdff 0%, var(--panel-soft) 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .stat-value {
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-card.primary .stat-value { color: var(--primary); }
+    .stat-card.success .stat-value { color: var(--success); }
+    .stat-card.warning .stat-value { color: var(--warning); }
+    .stat-card.danger .stat-value { color: var(--danger); }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .mini-card h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-item {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chip.blue { background: rgba(59,130,246,0.12); color: var(--primary); }
+    .chip.green { background: rgba(34,197,94,0.12); color: #15803d; }
+    .chip.orange { background: rgba(245,158,11,0.12); color: #b45309; }
+    .chip.red { background: rgba(239,68,68,0.12); color: #b91c1c; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .field, select, input, button {
+      font: inherit;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 12px;
+      min-width: 140px;
+    }
+
+    .field.full {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      color: white;
+    }
+
+    .btn.success {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+    }
+
+    .btn.danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+
+    .btn.soft {
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      background: white;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: #f8fbff;
+      color: var(--ink);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .small-btn.danger {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.success {
+      background: rgba(34,197,94,0.12);
+      color: #166534;
+    }
+
+    .alert.error {
+      background: rgba(239,68,68,0.11);
+      color: #991b1b;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .dashboard-grid,
+      .grid-2,
+      .grid-3,
+      .stats,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Warehouse Control</h1>
+        <p>Monitoring stok, transaksi, dan peminjaman barang</p>
+      </div>
+      <div class="datetime" id="dateTime"></div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">Menu</div>
+        <button class="nav-item active" data-target="overview">📊 Overview</button>
+        <button class="nav-item" data-target="items">📦 Barang</button>
+        <button class="nav-item" data-target="transactions">🧾 Transaksi</button>
+        <button class="nav-item" data-target="import">📥 Import CSV</button>
+      </aside>
+
+      <main class="content">
+        <section id="overview" class="panel">
+          <div class="section-head">
+            <h2>Overview Gudang</h2>
+            <div class="actions">
+              <button class="btn soft" id="exportCsvBtn">Export CSV</button>
+              <button class="btn danger" id="clearDataBtn">Clear Data</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card primary">
+              <span class="stat-label">Total Barang</span>
+              <div class="stat-value" id="totalItems">0</div>
+            </div>
+            <div class="stat-card success">
+              <span class="stat-label">Stok Total</span>
+              <div class="stat-value" id="totalQty">0</div>
+            </div>
+            <div class="stat-card warning">
+              <span class="stat-label">Barang Dipinjam</span>
+              <div class="stat-value" id="borrowedCount">0</div>
+            </div>
+            <div class="stat-card danger">
+              <span class="stat-label">Barang Habis</span>
+              <div class="stat-value" id="lowStockCount">0</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="mini-card">
+              <h3>Barang dengan stok menipis</h3>
+              <div id="lowStockList" class="list"></div>
+            </div>
+            <div class="mini-card">
+              <h3>Peminjaman aktif</h3>
+              <div id="borrowedList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="items" class="panel hidden">
+          <div class="section-head">
+            <h2>Kelola Barang</h2>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="label" for="itemName">Nama Barang</label>
+              <input id="itemName" class="field full" type="text" placeholder="Contoh: Laptop Dell" />
+            </div>
+            <div>
+              <label class="label" for="itemCategory">Kategori</label>
+              <input id="itemCategory" class="field full" type="text" placeholder="Contoh: Elektronik" />
+            </div>
+            <div>
+              <label class="label" for="itemQty">Jumlah Stok</label>
+              <input id="itemQty" class="field full" type="number" min="0" placeholder="0" />
+            </div>
+            <div>
+              <label class="label" for="itemRack">Rak</label>
+              <input id="itemRack" class="field full" type="text" placeholder="A1 / 01 / Rak A" />
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top: 18px;">
+            <button class="btn primary" id="addItemBtn">Tambah Barang</button>
+            <button class="btn soft" id="resetItemFormBtn">Reset</button>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 22px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>Kategori</th>
+                  <th>Stok</th>
+                  <th>Rak</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="itemTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="transactions" class="panel hidden">
+          <div class="section-head">
+            <h2>Transaksi</h2>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label class="label" for="txnName">Nama Peminjam</label>
+              <input id="txnName" class="field full" type="text" placeholder="Nama lengkap" />
+            </div>
+            <div>
+              <label class="label" for="txnDept">Departemen</label>
+              <input id="txnDept" class="field full" type="text" placeholder="Produksi / IT / HR" />
+            </div>
+            <div>
+              <label class="label" for="txnItem">Barang</label>
+              <select id="txnItem" class="field full"></select>
+            </div>
+            <div>
+              <label class="label" for="txnQty">Jumlah</label>
+              <input id="txnQty" class="field full" type="number" min="1" placeholder="1" />
+            </div>
+            <div>
+              <label class="label" for="txnType">Jenis</label>
+              <select id="txnType" class="field full">
+                <option value="pinjam">Pinjam</option>
+                <option value="minta">Minta</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="txnDate">Tanggal</label>
+              <input id="txnDate" class="field full" type="date" />
+            </div>
+          </div>
+
+          <div class="actions" style="margin-top: 18px;">
+            <button class="btn success" id="saveTxnBtn">Simpan Transaksi</button>
+            <button class="btn soft" id="resetTxnFormBtn">Reset</button>
+          </div>
+
+          <div class="table-wrap" style="margin-top: 22px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama</th>
+                  <th>Departemen</th>
+                  <th>Barang</th>
+                  <th>Jumlah</th>
+                  <th>Jenis</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="transactionTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="import" class="panel hidden">
+          <div class="section-head">
+            <h2>Import Data dari CSV / Excel</h2>
+          </div>
+
+          <div class="toolbar">
+            <div class="controls">
+              <label class="btn soft" for="csvFileInput" style="cursor:pointer; display:inline-flex; align-items:center;">📄 Pilih File CSV</label>
+              <input id="csvFileInput" type="file" accept=".csv,.xlsx,.xls" class="hidden" />
+            </div>
+            <div class="controls">
+              <button class="btn primary" id="downloadSampleBtn">Download Contoh CSV</button>
+            </div>
+          </div>
+
+          <div class="alert" id="alertBox"></div>
+
+          <div class="mini-card">
+            <h3>Format CSV yang didukung</h3>
+            <p class="meta">Gunakan header berikut: nama,kategori,stok,rak</p>
+            <pre style="margin: 12px 0 0; background: #f8fafc; padding: 16px; border-radius: 12px; overflow:auto;">nama,kategori,stok,rak
+Laptop Dell,Elektronik,10,A1
+Monitor LG,Elektronik,5,A2
+Keyboard Logitech,Aksesoris,20,B3</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'warehouse_dashboard_v2';
+
+    const defaultState = {
+      items: [
+        { id: 1, name: 'Laptop Dell', category: 'Elektronik', qty: 8, rack: 'A1' },
+        { id: 2, name: 'Monitor LG', category: 'Elektronik', qty: 5, rack: 'A2' },
+        { id: 3, name: 'Keyboard Logitech', category: 'Aksesoris', qty: 18, rack: 'B1' },
+        { id: 4, name: 'Mouse Razer', category: 'Aksesoris', qty: 12, rack: 'B2' },
+        { id: 5, name: 'Proyektor Epson', category: 'Elektronik', qty: 2, rack: 'C1' }
+      ],
+      transactions: [
+        { id: 1, name: 'Andi', dept: 'IT', itemId: 1, itemName: 'Laptop Dell', qty: 2, type: 'pinjam', date: '2026-08-12', status: 'active' },
+        { id: 2, name: 'Sari', dept: 'Produksi', itemId: 3, itemName: 'Keyboard Logitech', qty: 4, type: 'minta', date: '2026-08-10', status: 'returned' },
+        { id: 3, name: 'Budi', dept: 'HR', itemId: 4, itemName: 'Mouse Razer', qty: 3, type: 'pinjam', date: '2026-08-15', status: 'active' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          items: Array.isArray(parsed.items) ? parsed.items : structuredClone(defaultState.items),
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : structuredClone(defaultState.transactions)
+        };
+      } catch (error) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showAlert(message, type='success') {
+      const box = document.getElementById('alertBox');
+      box.textContent = message;
+      box.className = `alert show ${type}`;
+      setTimeout(() => box.className = 'alert', 2600);
+    }
+
+    function formatDate(value) {
+      if (!value) return '-';
+      const d = new Date(value + 'T00:00:00');
+      return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('dateTime').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+      }) + ' · ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function refreshOverview() {
+      const totalItems = state.items.length;
+      const totalQty = state.items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+      const borrowedCount = state.transactions.filter(t => t.status === 'active').length;
+      const lowStockCount = state.items.filter(item => Number(item.qty) <= 3).length;
+
+      document.getElementById('totalItems').textContent = totalItems;
+      document.getElementById('totalQty').textContent = totalQty;
+      document.getElementById('borrowedCount').textContent = borrowedCount;
+      document.getElementById('lowStockCount').textContent = lowStockCount;
+
+      const lowStock = state.items.filter(item => Number(item.qty) <= 3).slice(0, 5);
+      const lowStockList = document.getElementById('lowStockList');
+      lowStockList.innerHTML = lowStock.length ? lowStock.map(item => `
+        <div class="list-item">
+          <div>
+            <strong>${item.name}</strong>
+            <div class="meta">Rak ${item.rack}</div>
+          </div>
+          <span class="chip orange">${item.qty} pcs</span>
+        </div>
+      `).join('') : '<div class="empty">Tidak ada stok menipis</div>';
+
+      const activeTx = state.transactions.filter(t => t.status === 'active').slice(0, 5);
+      const borrowedList = document.getElementById('borrowedList');
+      borrowedList.innerHTML = activeTx.length ? activeTx.map(tx => `
+        <div class="list-item">
+          <div>
+            <strong>${tx.itemName}</strong>
+            <div class="meta">${tx.name} · ${tx.dept}</div>
+          </div>
+          <span class="chip blue">${tx.qty} unit</span>
+        </div>
+      `).join('') : '<div class="empty">Belum ada peminjaman aktif</div>';
+    }
+
+    function renderItems() {
+      const tbody = document.getElementById('itemTableBody');
+      tbody.innerHTML = state.items.length ? state.items.map((item, index) => {
+        const status = Number(item.qty) <= 3 ? '<span class="chip orange">Low Stock</span>' : '<span class="chip green">Ready</span>';
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${item.name}</td>
+            <td>${item.category}</td>
+            <td>${item.qty}</td>
+            <td>${item.rack}</td>
+            <td>${status}</td>
+            <td>
+              <div class="table-actions">
+                <button class="small-btn danger" data-delete-item="${item.id}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="7" class="empty">Belum ada data barang</td></tr>';
+
+      document.querySelectorAll('[data-delete-item]').forEach(btn => {
+        btn.addEventListener('click', () => removeItem(Number(btn.getAttribute('data-delete-item'))));
+      });
+    }
+
+    function renderTransactions() {
+      const tbody = document.getElementById('transactionTableBody');
+      tbody.innerHTML = state.transactions.length ? state.transactions.map(tx => {
+        const statusChip = tx.status === 'active' ? '<span class="chip blue">Aktif</span>' : '<span class="chip green">Selesai</span>';
+        return `
+          <tr>
+            <td>${formatDate(tx.date)}</td>
+            <td>${tx.name}</td>
+            <td>${tx.dept}</td>
+            <td>${tx.itemName}</td>
+            <td>${tx.qty}</td>
+            <td><span class="chip ${tx.type === 'pinjam' ? 'orange' : 'red'}">${tx.type === 'pinjam' ? 'Pinjam' : 'Minta'}</span></td>
+            <td>${statusChip}</td>
+            <td>
+              <div class="table-actions">
+                <button class="small-btn danger" data-delete-txn="${tx.id}">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="8" class="empty">Belum ada transaksi</td></tr>';
+
+      document.querySelectorAll('[data-delete-txn]').forEach(btn => {
+        btn.addEventListener('click', () => removeTransaction(Number(btn.getAttribute('data-delete-txn'))));
+      });
+    }
+
+    function renderTxnSelect() {
+      const select = document.getElementById('txnItem');
+      select.innerHTML = state.items.length ? state.items.map(item => `
+        <option value="${item.id}">${item.name} (${item.qty} pcs)</option>
+      `).join('') : '<option value="">Belum ada barang</option>';
+    }
+
+    function addItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value.trim();
+      const qty = Number(document.getElementById('itemQty').value);
+      const rack = document.getElementById('itemRack').value.trim();
+
+      if (!name || !category || !rack || Number.isNaN(qty) || qty < 0) {
+        showAlert('Isi semua field barang dengan benar.', 'error');
+        return;
+      }
+
+      state.items.push({
+        id: Date.now(),
+        name,
+        category,
+        qty,
+        rack
+      });
+
+      saveState();
+      renderAll();
+      resetItemForm();
+      showAlert('Barang berhasil ditambahkan.', 'success');
+    }
+
+    function removeItem(itemId) {
+      const item = state.items.find(x => x.id === itemId);
+      if (!item) return;
+
+      const confirmDelete = window.confirm(`Hapus barang "${item.name}"? Semua data terkait akan dibersihkan dari daftar.`);
+      if (!confirmDelete) return;
+
+      state.items = state.items.filter(x => x.id !== itemId);
+      state.transactions = state.transactions.filter(tx => tx.itemId !== itemId);
+      saveState();
+      renderAll();
+      showAlert('Barang berhasil dihapus.', 'success');
+    }
+
+    function removeTransaction(txId) {
+      const tx = state.transactions.find(x => x.id === txId);
+      if (!tx) return;
+
+      const confirmed = window.confirm(`Hapus transaksi ${tx.itemName} milik ${tx.name}?`);
+      if (!confirmed) return;
+
+      state.transactions = state.transactions.filter(x => x.id !== txId);
+      saveState();
+      renderAll();
+      showAlert('Transaksi berhasil dihapus.', 'success');
+    }
+
+    function clearAllData() {
+      const confirmed = window.confirm('Yakin ingin membersihkan semua data barang dan transaksi?');
+      if (!confirmed) return;
+
+      state = { items: [], transactions: [] };
+      saveState();
+      renderAll();
+      showAlert('Semua data berhasil dibersihkan.', 'success');
+    }
+
+    function saveTransaction() {
+      const name = document.getElementById('txnName').value.trim();
+      const dept = document.getElementById('txnDept').value.trim();
+      const itemId = Number(document.getElementById('txnItem').value);
+      const qty = Number(document.getElementById('txnQty').value);
+      const type = document.getElementById('txnType').value;
+      const date = document.getElementById('txnDate').value;
+
+      if (!name || !dept || !itemId || !qty || !date) {
+        showAlert('Semua field transaksi harus diisi.', 'error');
+        return;
+      }
+
+      const item = state.items.find(x => x.id === itemId);
+      if (!item) {
+        showAlert('Barang tidak ditemukan.', 'error');
+        return;
+      }
+
+      if (qty > item.qty && type === 'pinjam') {
+        showAlert('Jumlah pinjaman melebihi stok tersedia.', 'error');
+        return;
+      }
+
+      if (type === 'pinjam') {
+        item.qty = Math.max(0, item.qty - qty);
+      }
+
+      state.transactions.unshift({
+        id: Date.now(),
+        name,
+        dept,
+        itemId,
+        itemName: item.name,
+        qty,
+        type,
+        date,
+        status: type === 'pinjam' ? 'active' : 'returned'
+      });
+
+      saveState();
+      renderAll();
+      resetTxnForm();
+      showAlert('Transaksi berhasil disimpan.', 'success');
+    }
+
+    function renderAll() {
+      refreshOverview();
+      renderItems();
+      renderTransactions();
+      renderTxnSelect();
+    }
+
+    function resetItemForm() {
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemCategory').value = '';
+      document.getElementById('itemQty').value = '';
+      document.getElementById('itemRack').value = '';
+    }
+
+    function resetTxnForm() {
+      document.getElementById('txnName').value = '';
+      document.getElementById('txnDept').value = '';
+      document.getElementById('txnQty').value = '';
+      document.getElementById('txnType').value = 'pinjam';
+      document.getElementById('txnDate').value = new Date().toISOString().slice(0, 10);
+      renderTxnSelect();
+    }
+
+    function downloadSampleCsv() {
+      const csv = 'nama,kategori,stok,rak\nLaptop Dell,Elektronik,10,A1\nMonitor LG,Elektronik,5,A2\nKeyboard Logitech,Aksesoris,20,B3\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample-warehouse-data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsv() {
+      const rows = [
+        ['nama', 'kategori', 'stok', 'rak'],
+        ...state.items.map(item => [item.name, item.category, item.qty, item.rack])
+      ];
+
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'warehouse-data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).filter(line => line.trim());
+      if (!lines.length) return [];
+      const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const indexes = {
+        name: header.indexOf('nama'),
+        category: header.indexOf('kategori'),
+        qty: header.indexOf('stok'),
+        rack: header.indexOf('rak')
+      };
+
+      if (indexes.name === -1 || indexes.category === -1 || indexes.qty === -1 || indexes.rack === -1) {
+        throw new Error('Header CSV harus memiliki nama,kategori,stok,rak');
+      }
+
+      return lines.slice(1).map(line => {
+        const cells = line.split(',').map(c => c.trim());
+        return {
+          id: Date.now() + Math.random(),
+          name: cells[indexes.name] || '',
+          category: cells[indexes.category] || '',
+          qty: Number(cells[indexes.qty] || 0),
+          rack: cells[indexes.rack] || ''
+        };
+      }).filter(item => item.name && item.category && item.rack && !Number.isNaN(item.qty));
+    }
+
+    function readCsvFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const rows = parseCsv(event.target.result || '');
+          if (!rows.length) {
+            showAlert('File CSV tidak berisi data yang valid.', 'error');
+            return;
+          }
+          state.items = rows;
+          saveState();
+          renderAll();
+          showAlert('Data CSV berhasil diimpor.', 'success');
+        } catch (error) {
+          showAlert(error.message || 'Gagal membaca file CSV.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('addItemBtn').addEventListener('click', addItem);
+    document.getElementById('saveTxnBtn').addEventListener('click', saveTransaction);
+    document.getElementById('resetItemFormBtn').addEventListener('click', resetItemForm);
+    document.getElementById('resetTxnFormBtn').addEventListener('click', resetTxnForm);
+    document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('downloadSampleBtn').addEventListener('click', downloadSampleCsv);
+    document.getElementById('csvFileInput').addEventListener('change', (event) => readCsvFile(event.target.files[0]));
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.target;
+        document.querySelectorAll('.panel').forEach(panel => panel.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+      });
+    });
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000 * 60);
+    resetTxnForm();
+    renderAll();
+  </script>
+</body>
+</html>
